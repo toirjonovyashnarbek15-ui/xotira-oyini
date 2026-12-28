@@ -1,11 +1,45 @@
 {
-  "background_color": "#ff0000",
-  "dir": "ltr",
+  "id": "xotira-oyini",
+  "name": "Xotira Ustasi",
+  "short_name": "Xotira",
+  "description": "Vaqtga qarshi xotira o'yini",
+  "start_url": "/xotira-oyini/",
+  "scope": "/xotira-oyini/",
   "display": "standalone",
-  "name": "toirjonovyashnarbek15-ui.github",
   "orientation": "any",
-  "scope": "/",
-  "short_name": "toirjonovyashnarbek15-ui.github",
-  "start_url": "/",
-  "theme_color": "#ffa6a6"
+  "dir": "ltr",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "launchericon-48x48.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "launchericon-72x72.png",
+      "sizes": "72x72",
+      "type": "image/png"
+    },
+    {
+      "src": "launchericon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png"
+    },
+    {
+      "src": "launchericon-144x144.png",
+      "sizes": "144x144",
+      "type": "image/png"
+    },
+    {
+      "src": "launchericon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "launchericon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
