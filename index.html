@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Xotira Ustasi — Vaqtga Qarshi</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header h1 {
+      font-size: 1.45rem;
+      letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .coin-pill {
+      background: rgba(250, 204, 21, 0.15);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      color: #facc15;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .icon-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      border-radius: 10px;
+      width: 36px;
+      height: 36px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: rgba(30, 41, 59, 0.9);
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+    }
+
+    .stat-box .label {
+      font-size: 0.68rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+
+    .stat-box .value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .time-warning {
+      color: #fb7185 !important;
+      animation: pulse 0.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: #334155;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #22c55e, #38bdf8);
+      transition: width 0.2s linear, background 0.3s;
+    }
+
+    .combo-badge {
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #facc15;
+      min-height: 20px;
+    }
+
+    .board {
+      display: grid;
+      gap: 9px;
+      perspective: 1000px;
+      width: 100%;
+    }
+
+    .card {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card.matched {
+      transform: rotateY(180deg) scale(0.95);
+      pointer-events: none;
+    }
+
+    .card.hint-glow .card-front {
+      border-color: #facc15;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.7);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backface-visibility: hidden;
+      font-size: clamp(1.5rem, 6vw, 2.2rem);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-front {
+      background: linear-gradient(145deg, #334155, #1e293b);
+      border: 2px solid #475569;
+      color: #38bdf8;
+    }
+
+    .card-front::after {
+      content: "?";
+      font-size: 1.35rem;
+      font-weight: 700;
+      opacity: 0.65;
+    }
+
+    .card-back {
+      background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+      border: 2px solid #38bdf8;
+      transform: rotateY(180deg);
+    }
+
+    .card.matched .card-back {
+      background: linear-gradient(145deg, #bbf7d0, #86efac);
+      border-color: #22c55e;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .btn {
+      padding: 11px 12px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(90deg, #38bdf8, #6366f1); color: #fff; }
+    .btn-secondary { background: #334155; color: #e2e8f0; }
+    .btn-boost { background: rgba(250, 204, 21, 0.18); border: 1px solid rgba(250, 204, 21, 0.45); color: #fde047; }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .overlay.hidden { display: none; }
+
+    .modal {
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 24px 20px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal h2 { font-size: 1.45rem; margin-bottom: 8px; }
+    .modal p { color: #cbd5e1; margin-bottom: 16px; line-height: 1.45; font-size: 0.95rem; white-space: pre-line; }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .theme-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-btn.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.18);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-container">
+    <div class="header">
+      <h1>Xotira Ustasi</h1>
+      <div class="header-actions">
+        <div class="coin-pill" id="coinVal">🪙 0</div>
+        <button class="icon-btn" id="soundBtn" title="Ovoz">🔊</button>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-box">
+        <div class="label">Daraja</div>
+        <div class="value" id="levelVal">1</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Vaqt</div>
+        <div class="value" id="timeVal">30s</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Ball</div>
+        <div class="value" id="scoreVal">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Rekord</div>
+        <div class="value" id="bestVal">0</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="combo-badge" id="comboBadge"></div>
+
+    <div class="board" id="board"></div>
+
+    <div class="controls">
+      <button class="btn btn-boost" id="timeBoostBtn">+10s (15🪙)</button>
+      <button class="btn btn-boost" id="hintBtn">Ko'rsatish (25🪙)</button>
+      <button class="btn btn-secondary" id="menuBtn">Mavzular</button>
+      <button class="btn btn-secondary" id="restartBtn">Qaytadan</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <h2 id="modalTitle">Vaqtga Qarshi! ⚡</h2>
+      <p id="modalText">Mavzuni tanlang va vaqt tugamasidan barcha juftliklarni toping!</p>
+      <div class="theme-grid" id="themeGrid"></div>
+      <button class="btn btn-primary" id="modalBtn" style="width: 100%;">Boshlash</button>
+    </div>
+  </div>
+
+  <script>
+    const THEMES = {
+      mix: {
+        name: 'Aralash 🚀',
+        items: ['🚀','⚽','🔥','💎','🎮','🦁','⚡','🎯','🏆','🎸','🐉','🌟','🍕','🚗','🧠','🎲','👑','🎧']
+      },
+      animals: {
+        name: 'Hayvonlar 🦁',
+        items: ['🦁','🐯','🐼','🦊','🐺','🦅','🐬','🦋','🐢','🦉','🐘','🦒','🦓','🐵','🐸','🐝','🐙','🐧']
+      },
+      sport: {
+        name: 'Sport ⚽',
+        items: ['⚽','🏀','🏈','⚾','🎾','🏐','🥊','🏓','🏸','🏹','🥇','🏆','🚴','🏊','♟️','🎯','🛹','⛷️']
+      },
+      food: {
+        name: 'Taomlar 🍕',
+        items: ['🍕','🍔','🍟','🌭','🌮','🍣','🍩','🍪','🍉','🍓','🍇','🍒','🍍','🥑','🍦','🍰','☕','🥤']
+      }
+    };
+
+    const LEVELS = [
+      { cols: 3, pairs: 6,  time: 30 },
+      { cols: 4, pairs: 8,  time: 45 },
+      { cols: 4, pairs: 10, time: 60 },
+      { cols: 5, pairs: 15, time: 90 }
+    ];
+
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playTone(freq, type, duration, gainVal = 0.08) {
+      if (!soundOn) return;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    const sfx = {
+      flip:  () => playTone(420, 'sine', 0.08, 0.05),
+      match: () => { playTone(523, 'triangle', 0.12); setTimeout(() => playTone(659, 'triangle', 0.18), 80); },
+      wrong: () => playTone(180, 'sawtooth', 0.15, 0.04),
+      win:   () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.2), i * 110)),
+      lose:  () => [300, 240, 180].forEach((f, i) => setTimeout(() => playTone(f, 'sawtooth', 0.22, 0.05), i * 150))
+    };
+
+    let selectedTheme = 'mix';
+    let currentLevel = 0;
+    let score = 0;
+    let bestScore = parseInt(localStorage.getItem('xotira_best') || '0', 10);
+    let coins = parseInt(localStorage.getItem('xotira_coins') || '0', 10);
+    let timeLeft = 0;
+    let totalTime = 0;
+    let timerId = null;
+    let flippedCards = [];
+    let matchedPairs = 0;
+    let totalPairs = 0;
+    let combo = 0;
+    let lockBoard = false;
+
+    const boardEl = document.getElementById('board');
+    const levelVal = document.getElementById('levelVal');
+    const timeVal = document.getElementById('timeVal');
+    const scoreVal = document.getElementById('scoreVal');
+    const bestVal = document.getElementById('bestVal');
+    const coinVal = document.getElementById('coinVal');
+    const progressBar = document.getElementById('progressBar');
+    const comboBadge = document.getElementById('comboBadge');
+    const overlay = document.getElementById('overlay');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalText = document.getElementById('modalText');
+    const modalBtn = document.getElementById('modalBtn');
+    const themeGrid = document.getElementById('themeGrid');
+    const soundBtn = document.getElementById('soundBtn');
+    const timeBoostBtn = document.getElementById('timeBoostBtn');
+    const hintBtn = document.getElementById('hintBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const menuBtn = document.getElementById('menuBtn');
+
+    function updateStats() {
+      levelVal.textContent = currentLevel + 1;
+      timeVal.textContent = timeLeft + 's';
+      scoreVal.textContent = score;
+      bestVal.textContent = bestScore;
+      coinVal.textContent = '🪙 ' + coins;
+
+      timeBoostBtn.disabled = coins < 15 || !timerId;
+      hintBtn.disabled = coins < 25 || lockBoard;
+
+      const pct = totalTime ? Math.max(0, (timeLeft / totalTime) * 100) : 100;
+      progressBar.style.width = pct + '%';
+
+      if (timeLeft <= 8) {
+        timeVal.classList.add('time-warning');
+        progressBar.style.background = '#fb7185';
+      } else {
+        timeVal.classList.remove('time-warning');
+        progressBar.style.background = 'linear-gradient(90deg, #22c55e, #38bdf8)';
+      }
+    }
+
+    function saveProgress() {
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem('xotira_best', bestScore);
+      }
+      localStorage.setItem('xotira_coins', coins);
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function renderThemeButtons() {
+      themeGrid.innerHTML = '';
+      Object.entries(THEMES).forEach(([key, val]) => {
+        const btn = document.createElement('button');
+        btn.className = 'theme-btn' + (key === selectedTheme ? ' active' : '');
+        btn.textContent = val.name;
+        btn.onclick = () => {
+          selectedTheme = key;
+          renderThemeButtons();
+        };
+        themeGrid.appendChild(btn);
+      });
+    }
+
+    function startLevel(levelIndex) {
+      clearInterval(timerId);
+      currentLevel = levelIndex;
+      const cfg = LEVELS[levelIndex] || {
+        cols: 5,
+        pairs: 15,
+        time: Math.max(55, 90 - (levelIndex - 3) * 10)
+      };
+
+      totalPairs = cfg.pairs;
+      matchedPairs = 0;
+      flippedCards = [];
+      lockBoard = false;
+      combo = 0;
+      comboBadge.textContent = '';
+
+      timeLeft = cfg.time;
+      totalTime = cfg.time;
+      updateStats();
+
+      const pool = THEMES[selectedTheme].items;
+      const chosen = shuffle([...pool]).slice(0, cfg.pairs);
+      const deck = shuffle([...chosen, ...chosen]);
+
+      boardEl.style.gridTemplateColumns = `repeat(${cfg.cols}, 1fr)`;
+      boardEl.innerHTML = '';
+
+      deck.forEach((symbol) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.dataset.symbol = symbol;
+        card.innerHTML = `
+          <div class="card-face card-front"></div>
+          <div class="card-face card-back">${symbol}</div>
+        `;
+        card.addEventListener('click', () => flipCard(card));
+        boardEl.appendChild(card);
+      });
+
+      timerId = setInterval(() => {
+        timeLeft--;
+        updateStats();
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          timerId = null;
+          sfx.lose();
+          saveProgress();
+          updateStats();
+          showModal('Vaqt tugadi! ⏰', `${currentLevel + 1}-darajaga yetdingiz.\nBall: ${score}`, 'Qaytadan boshlash', false, () => {
+            score = 0;
+            startLevel(0);
+          });
+        }
+      }, 1000);
+    }
+
+    function flipCard(card) {
+      if (lockBoard || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+      sfx.flip();
+      card.classList.add('flipped');
+      flippedCards.push(card);
+
+      if (flippedCards.length === 2) {
+        lockBoard = true;
+        updateStats();
+        checkMatch();
+      }
+    }
+
+    function checkMatch() {
+      const [c1, c2] = flippedCards;
+      if (c1.dataset.symbol === c2.dataset.symbol) {
+        sfx.match();
+        c1.classList.add('matched');
+        c2.classList.add('matched');
+        matchedPairs++;
+        combo++;
+
+        const points = 10 * combo;
+        const earnedCoins = combo >= 2 ? 5 : 2;
+        score += points;
+        coins += earnedCoins;
+
+        if (combo >= 2) {
+          timeLeft = Math.min(totalTime, timeLeft + 2);
+          comboBadge.textContent = `🔥 Combo x${combo}! +${points} ball, +${earnedCoins}🪙, +2s`;
+        } else {
+          comboBadge.textContent = `+${points} ball, +${earnedCoins}🪙`;
+        }
+
+        saveProgress();
+        updateStats();
+        flippedCards = [];
+        lockBoard = false;
+
+        if (matchedPairs === totalPairs) {
+          clearInterval(timerId);
+          timerId = null;
+          sfx.win();
+          const timeBonus = timeLeft * 2;
+          const levelCoins = 15;
+          score += timeBonus;
+          coins += levelCoins;
+          saveProgress();
+          updateStats();
+
+          setTimeout(() => {
+            showModal(
+              `${currentLevel + 1}-daraja o‘tildi! 🎉`,
+              `Vaqt bonusi: +${timeBonus} ball\nTanga mukofoti: +${levelCoins}🪙\nJami ball: ${score}`,
+              'Keyingi daraja →',
+              false,
+              () => startLevel(currentLevel + 1)
+            );
+          }, 400);
+        }
+      } else {
+        combo = 0;
+        comboBadge.textContent = '';
+        sfx.wrong();
+        setTimeout(() => {
+          c1.classList.remove('flipped');
+          c2.classList.remove('flipped');
+          flippedCards = [];
+          lockBoard = false;
+          updateStats();
+        }, 620);
+      }
+    }
+
+    function showModal(title, text, btnLabel, showThemes, action) {
+      modalTitle.textContent = title;
+      modalText.textContent = text;
+      modalBtn.textContent = btnLabel;
+      themeGrid.style.display = showThemes ? 'grid' : 'none';
+      if (showThemes) renderThemeButtons();
+      overlay.classList.remove('hidden');
+      modalBtn.onclick = () => {
+        overlay.classList.add('hidden');
+        action();
+      };
+    }
+
+    timeBoostBtn.addEventListener('click', () => {
+      if (coins < 15 || !timerId) return;
+      coins -= 15;
+      timeLeft += 10;
+      totalTime = Math.max(totalTime, timeLeft);
+      sfx.match();
+      saveProgress();
+      updateStats();
+    });
+
+    hintBtn.addEventListener('click', () => {
+      if (coins < 25 || lockBoard) return;
+      const unmatched = Array.from(boardEl.querySelectorAll('.card:not(.matched)'));
+      const groups = new Map();
+      for (const card of unmatched) {
+        const key = card.dataset.symbol;
+        const list = groups.get(key) || [];
+        list.push(card);
+        groups.set(key, list);
+      }
+      const pair = Array.from(groups.values()).find((list) => list.length >= 2);
+      if (!pair) return;
+
+      coins -= 25;
+      saveProgress();
+      updateStats();
+      sfx.flip();
+
+      pair[0].classList.add('flipped', 'hint-glow');
+      pair[1].classList.add('flipped', 'hint-glow');
+      setTimeout(() => {
+        pair[0].classList.remove('hint-glow');
+        pair[1].classList.remove('hint-glow');
+        if (!pair[0].classList.contains('matched')) pair[0].classList.remove('flipped');
+        if (!pair[1].classList.contains('matched')) pair[1].classList.remove('flipped');
+      }, 1200);
+    });
+
+    soundBtn.addEventListener('click', () => {
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? '🔊' : '🔇';
+    });
+
+    restartBtn.addEventListener('click', () => {
+      score = 0;
+      startLevel(0);
+    });
+
+    menuBtn.addEventListener('click', () => {
+      clearInterval(timerId);
+      timerId = null;
+      updateStats();
+      showModal('Mavzuni tanlang', 'O‘zingizga yoqqan kartochkalar to‘plamini tanlab boshlang:', 'Boshlash', true, () => {
+        score = 0;
+        startLevel(0);
+      });
+    });
+
+    updateStats();
+    showModal(
+      'Xotira Ustasi ⚡',
+      'Mavzuni tanlang va vaqt tugamasidan barcha juftliklarni toping!',
+      'Boshlash',
+      true,
+      () => startLevel(0)
+    );
+  </script>
+</body>
+</html>
